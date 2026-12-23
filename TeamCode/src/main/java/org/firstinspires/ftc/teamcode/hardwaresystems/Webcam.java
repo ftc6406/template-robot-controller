@@ -323,7 +323,8 @@ public class Webcam {
                 continue;
             }
 
-            // Choose the detection with the smallest pixel error.
+            // Pick the detection with the smallest pixel error
+            // and closest distance.
             double pixelError = Math.abs(singleDet.center.x - halfWidth);
             double score = -pixelError - (25.0 * range * 0.0254);
             if (score > bestScore) {
