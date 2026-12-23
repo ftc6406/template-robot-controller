@@ -219,7 +219,7 @@ public class Webcam {
     /**
      * {@return the AprilTag processor for this webcam}
      */
-    public AprilTagProcessor getAprilTag() {
+    public AprilTagProcessor getAprilTagProcessor() {
         return APRIL_TAG_PROCESSOR;
     }
 

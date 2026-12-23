@@ -184,7 +184,7 @@ public class AprilTagTest extends LinearOpMode {
         int targetId = 16;
 
         while (opModeIsActive()) {
-            List<AprilTagDetection> currentDetections = WEBCAM.getAprilTag()
+            List<AprilTagDetection> currentDetections = WEBCAM.getAprilTagProcessor()
                                                               .getDetections();
             telemetry.addData("# AprilTags Detected", currentDetections.size());
 
