@@ -6,6 +6,7 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 import org.firstinspires.ftc.vision.opencv.ImageRegion;
 import org.firstinspires.ftc.vision.opencv.PredominantColorProcessor;
 import org.opencv.core.Scalar;
@@ -278,33 +279,34 @@ public class Webcam {
      * @param aprilTagIds The AprilTag IDs to detect.
      * @return The AprilTag that best fits matches.
      */
-    private AprilTagDetection pickBestDetection(
+    public AprilTagSingleDetection pickBestDetection(
         List<AprilTagDetection> detections,
         int[] aprilTagIds
     ) {
-        if (detections == null || detections.isEmpty()) {
+        if (detections == null || aprilTagIds == null) {
             return null;
         }
 
-        // Need frame width for pixel scoring; fall back safely if webcam is
-        // null.
-        double frameWidth = RESOLUTION[0];
-        double halfWidth = frameWidth / 2.0;
-
-        AprilTagDetection best = null;
+        double halfWidth = RESOLUTION[0] / 2.0;
+        AprilTagSingleDetection best = null;
         double bestScore = Double.NEGATIVE_INFINITY;
 
-        //
         for (AprilTagDetection detection : detections) {
-            if (detection == null
-                || detection.ftcPose == null
-                || detection.center == null) {
+            // SDK 12 separates individual tags from tag clusters.
+            if (!(detection instanceof AprilTagSingleDetection)) {
+                continue;
+            }
+            AprilTagSingleDetection singleDet =
+                (AprilTagSingleDetection) detection;
+
+            if (singleDet.ftcPose == null
+                || singleDet.center == null) {
                 continue;
             }
 
             boolean idMatch = false;
             for (int id : aprilTagIds) {
-                if (detection.id == id) {
+                if (singleDet.id == id) {
                     idMatch = true;
                     break;
                 }
@@ -313,32 +315,20 @@ public class Webcam {
                 continue;
             }
 
-            // Prefer detections closest to camera center, then closer range.
-            double pixelError = Math.abs(detection.center.x - halfWidth);
-            double range = detection.ftcPose.range * 0.0254; // inches -> meters
-
-            // Higher score is better: small pixel error dominates.
-            double score = -pixelError - (25.0 * range);
-
-            if (score > bestScore) {
-                bestScore = score;
-                best = detection;
-            }
-        }
-
-        if (best != null) {
-            return best;
-        }
-
-        // Fallback: choose the smallest pixel error among all detections
-        for (AprilTagDetection detection : detections) {
-            if (detection == null || detection.center == null) {
+            double range = singleDet.ftcPose.range;
+            if (
+                !Double.isFinite(range) || range <= 0
+                || !Double.isFinite(singleDet.center.x)
+            ) {
                 continue;
             }
-            double score = -Math.abs(detection.center.x - halfWidth);
+
+            // Choose the detection with the smallest pixel error.
+            double pixelError = Math.abs(singleDet.center.x - halfWidth);
+            double score = -pixelError - (25.0 * range * 0.0254);
             if (score > bestScore) {
                 bestScore = score;
-                best = detection;
+                best = singleDet;
             }
         }
         return best;
