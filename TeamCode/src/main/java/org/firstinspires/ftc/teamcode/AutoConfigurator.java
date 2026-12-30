@@ -248,11 +248,11 @@ public class AutoConfigurator extends OpMode {
         try (
             BufferedWriter writer =
                 new BufferedWriter(new FileWriter(CONFIG_FILE,
-                    false
-                ))
+                false
+            ))
         ) {
             writer.write(
-                currentConfig.allianceSide + "," + currentConfig.allianceColor);
+                currentConfig.allianceColor + "," + currentConfig.allianceSide);
             writer.newLine();
             writer.write(currentConfig.mode.name());
 
