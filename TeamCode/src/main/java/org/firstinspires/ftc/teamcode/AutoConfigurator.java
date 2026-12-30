@@ -22,29 +22,29 @@ public class AutoConfigurator extends OpMode {
      * Represent the data in {@link #CONFIG_FILE} as enums.
      */
     public static class AutoConfig {
-        private final AllianceColor ALLIANCE_COLOR;
-        private final AllianceSide ALLIANCE_SIDE;
+        private AllianceColor allianceColor;
+        private AllianceSide allianceSide;
 
         public AutoConfig(
             AllianceColor allianceColor,
             AllianceSide allianceSide
         ) {
-            this.ALLIANCE_COLOR = allianceColor;
-            this.ALLIANCE_SIDE = allianceSide;
+            this.allianceColor = allianceColor;
+            this.allianceSide = allianceSide;
         }
 
         /**
          * {@return the alliance color stored in {@link #CONFIG_FILE}}
          */
         public AllianceColor getAllianceColor() {
-            return ALLIANCE_COLOR;
+            return allianceColor;
         }
 
         /**
          * {@return the alliance side stored in {@link #CONFIG_FILE}}
          */
         public AllianceSide getAllianceSide() {
-            return ALLIANCE_SIDE;
+            return allianceSide;
         }
     }
 
@@ -80,7 +80,12 @@ public class AutoConfigurator extends OpMode {
     private static final String SEPARATOR = ",";
 
     /**
-     * {@return the {@link String} stored in {@link #CONFIG_FILE}}
+     * Track the state that the robot is currently set to.
+     */
+    private static AutoConfig currentConfig;
+
+    /**
+     * {@return the file path stored in {@link #CONFIG_FILE}}
      */
     public static String getConfigFile() {
         return CONFIG_FILE;
@@ -111,61 +116,44 @@ public class AutoConfigurator extends OpMode {
                 allianceSide = AllianceSide.valueOf(values[1]);
             }
 
-            return new AutoConfig(allianceColor, allianceSide);
+
+            return new AutoConfig(
+                allianceColor,
+                allianceSide
+            );
 
         } catch (IndexOutOfBoundsException | FileNotFoundException exception) {
+            // Defaults `mode` to `MATCH`.
             return new AutoConfig(AllianceColor.RED, AllianceSide.NEAR);
         }
     }
 
     /**
-     * Listen to user input and write the appropriate enum names to
-     * {@link #CONFIG_FILE}.
+     * Listen to user input and update {@link #currentConfig} to match.
      */
-    public void writeConfigFile() {
+    public void updateCurrentConfig() {
         // Set team color and side.
-        String positionString = null;
+        String positionString = "";
         if (gamepad1.y || gamepad2.y) {
             // Orange button
-            positionString =
-                AllianceColor.RED.name() + SEPARATOR + AllianceSide.NEAR.name();
+            currentConfig.allianceColor = AllianceColor.RED;
+            currentConfig.allianceSide = AllianceSide.NEAR;
 
         } else if (gamepad1.b || gamepad2.b) {
             // Red button
-            positionString =
-                AllianceColor.RED.name() + SEPARATOR + AllianceSide.FAR.name();
+            currentConfig.allianceColor = AllianceColor.RED;
+            currentConfig.allianceSide = AllianceSide.FAR;
 
         } else if (gamepad1.a || gamepad2.a) {
             // Green button
-            positionString = AllianceColor.BLUE.name() + SEPARATOR
-                                 + AllianceSide.NEAR.name();
+            currentConfig.allianceColor = AllianceColor.BLUE;
+            currentConfig.allianceSide = AllianceSide.NEAR;
 
         } else if (gamepad1.x || gamepad2.x) {
             // Blue button
-            positionString =
-                AllianceColor.BLUE.name() + SEPARATOR + AllianceSide.FAR.name();
+            currentConfig.allianceColor = AllianceColor.BLUE;
+            currentConfig.allianceSide = AllianceSide.FAR;
         }
-        // Do nothing if the driver did not press any buttons.
-        if (positionString == null) {
-            return;
-        }
-
-        // Write the string to the file.
-        try (
-            BufferedWriter writer =
-                new BufferedWriter(new FileWriter(CONFIG_FILE,
-                false
-            ))
-        ) {
-            writer.write(positionString);
-
-        } catch (IOException e) {
-            telemetry.addLine(
-                "ERROR: FAILED TO WRITE AUTO CONFIG TO " + CONFIG_FILE);
-            telemetry.addLine(e.toString());
-        }
-
-        telemetry.update();
     }
 
     @Override
@@ -175,21 +163,6 @@ public class AutoConfigurator extends OpMode {
         telemetry.addLine("Green button for near blue");
         telemetry.addLine("Blue button for far blue");
         telemetry.update();
-
-        readConfigFile();
-    }
-
-    @Override
-    public void loop() {
-        telemetry.update();
-        AutoConfig fileData = readConfigFile();
-        telemetry.addLine("Current config:");
-        telemetry.addData(
-            "Starting position",
-            "%s, %s",
-            fileData.ALLIANCE_COLOR,
-            fileData.ALLIANCE_SIDE
-        );
 
         // If the directory and file do not exist, create them.
         try {
@@ -207,6 +180,40 @@ public class AutoConfigurator extends OpMode {
             telemetry.addLine(e.getMessage());
         }
 
-        writeConfigFile();
+        currentConfig = readConfigFile();
+    }
+
+    @Override
+    public void loop() {
+        telemetry.update();
+        telemetry.addLine("Current config:");
+        telemetry.addData(
+            "Starting position",
+            "%s, %s",
+            currentConfig.allianceColor,
+            currentConfig.allianceSide
+        );
+
+        updateCurrentConfig();
+    }
+
+    @Override
+    public void stop() {
+        // Write the string to the file.
+        try (
+            BufferedWriter writer =
+                new BufferedWriter(new FileWriter(CONFIG_FILE,
+                false
+            ))
+        ) {
+            writer.write(
+                currentConfig.allianceSide + "," + currentConfig.allianceColor);
+            writer.newLine();
+
+        } catch (IOException e) {
+            telemetry.addLine(
+                "ERROR: FAILED TO WRITE AUTO CONFIG TO " + CONFIG_FILE + "!");
+            telemetry.addLine(e.toString());
+        }
     }
 }
