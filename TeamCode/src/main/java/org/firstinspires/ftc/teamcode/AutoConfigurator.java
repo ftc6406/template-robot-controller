@@ -24,13 +24,23 @@ public class AutoConfigurator extends OpMode {
     public static class AutoConfig {
         private AllianceColor allianceColor;
         private AllianceSide allianceSide;
+        private Mode mode;
+
+        public AutoConfig(
+            AllianceColor allianceColor,
+            AllianceSide allianceSide,
+            Mode mode
+        ) {
+            this.allianceColor = allianceColor;
+            this.allianceSide = allianceSide;
+            this.mode = mode;
+        }
 
         public AutoConfig(
             AllianceColor allianceColor,
             AllianceSide allianceSide
         ) {
-            this.allianceColor = allianceColor;
-            this.allianceSide = allianceSide;
+            this(allianceColor, allianceSide, Mode.MATCH);
         }
 
         /**
@@ -45,6 +55,13 @@ public class AutoConfigurator extends OpMode {
          */
         public AllianceSide getAllianceSide() {
             return allianceSide;
+        }
+
+        /**
+         * {@return the mode stored in {@link #CONFIG_FILE}}
+         */
+        public Mode getMode() {
+            return mode;
         }
     }
 
@@ -62,6 +79,13 @@ public class AutoConfigurator extends OpMode {
     public enum AllianceSide {
         FAR,
         NEAR
+    }
+
+    /**
+     * What mode to run {@link Auto} in.
+     */
+    public enum Mode {
+        MATCH
     }
 
     /**
@@ -108,19 +132,21 @@ public class AutoConfigurator extends OpMode {
         try (
             Scanner scanner = new Scanner(new FileReader(CONFIG_FILE))
         ) {
-            AllianceColor allianceColor = null;
-            AllianceSide allianceSide = null;
+            // Default values.
+            AllianceColor allianceColor = AllianceColor.RED;
+            AllianceSide allianceSide = AllianceSide.NEAR;
+            Mode mode = Mode.MATCH;
             if (scanner.hasNextLine()) {
                 String[] values = scanner.nextLine().split(SEPARATOR);
                 allianceColor = AllianceColor.valueOf(values[0]);
                 allianceSide = AllianceSide.valueOf(values[1]);
             }
 
+            if (scanner.hasNextLine()) {
+                mode = Mode.valueOf(scanner.nextLine());
+            }
 
-            return new AutoConfig(
-                allianceColor,
-                allianceSide
-            );
+            return new AutoConfig(allianceColor, allianceSide, mode);
 
         } catch (IndexOutOfBoundsException | FileNotFoundException exception) {
             // Defaults `mode` to `MATCH`.
@@ -133,7 +159,6 @@ public class AutoConfigurator extends OpMode {
      */
     public void updateCurrentConfig() {
         // Set team color and side.
-        String positionString = "";
         if (gamepad1.y || gamepad2.y) {
             // Orange button
             currentConfig.allianceColor = AllianceColor.RED;
@@ -153,6 +178,25 @@ public class AutoConfigurator extends OpMode {
             // Blue button
             currentConfig.allianceColor = AllianceColor.BLUE;
             currentConfig.allianceSide = AllianceSide.FAR;
+        }
+
+        // The mode is stateful.
+        // If up is pressed, go to the next mode.
+        // If down is pressed, go the previous mode.
+        Mode[] modeValues = Mode.values();
+        if (gamepad1.dpad_up || gamepad2.dpad_up) {
+            currentConfig.mode =
+                modeValues[Math.floorMod(
+                    currentConfig.mode.ordinal() + 1,
+                    modeValues.length
+                )];
+
+        } else if (gamepad1.dpad_down || gamepad2.dpad_down) {
+            currentConfig.mode =
+                modeValues[Math.floorMod(
+                    currentConfig.mode.ordinal() - 1,
+                    modeValues.length
+                )];
         }
     }
 
@@ -193,6 +237,7 @@ public class AutoConfigurator extends OpMode {
             currentConfig.allianceColor,
             currentConfig.allianceSide
         );
+        telemetry.addData("Mode", "%s", currentConfig.mode);
 
         updateCurrentConfig();
     }
@@ -203,12 +248,15 @@ public class AutoConfigurator extends OpMode {
         try (
             BufferedWriter writer =
                 new BufferedWriter(new FileWriter(CONFIG_FILE,
-                false
-            ))
+                    false
+                ))
         ) {
             writer.write(
                 currentConfig.allianceSide + "," + currentConfig.allianceColor);
             writer.newLine();
+            writer.write(currentConfig.mode.name());
+
+            telemetry.addLine("Saved configuration to file.");
 
         } catch (IOException e) {
             telemetry.addLine(
