@@ -148,7 +148,8 @@ public class AutoConfigurator extends OpMode {
 
             return new AutoConfig(allianceColor, allianceSide, mode);
 
-        } catch (IndexOutOfBoundsException | FileNotFoundException exception) {
+        } catch (IllegalArgumentException | IndexOutOfBoundsException |
+                 FileNotFoundException exception) {
             // Defaults `mode` to `MATCH`.
             return new AutoConfig(AllianceColor.RED, AllianceSide.NEAR);
         }
