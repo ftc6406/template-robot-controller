@@ -3,13 +3,12 @@
 ## Table of Contents
 
 - [`CustomLinearOp`](#customlinearop)
-- [`AutoConfig`](#autoconfig)
+- [`AutoConfigurator`](#autoconfigurator)
 - [`Auto`](#auto)
 - [`DriverMode`](#drivermode)
 - [`AllianceColor`](#alliancecolor)
 - [`TeamSide`](#teamside)
-- [`hardwareSystems/`](#hardwaresystems)
-    - [`MotorType`](#motortype)
+- [`hardwaresystems/`](#hardwaresystems)
     - [`Wheels`](#wheels)
     - [`MecanumWheels`](#mecanumwheels)
     - [`Arm`](#arm)
@@ -22,12 +21,12 @@
 ## [`CustomLinearOp`](CustomLinearOp.java)
 
 A custom LinearOpMode that is the parent class of [`Auto`](#auto) and [`DriverMode`](#drivermode).
-Its `runOpMode()` initializes all the robot's hardware and contains methods for auto-sleep,
-sleeping while motors and continuous servos are running.
+Its `runOpMode()` initializes all the robot's hardware
+and contains methods for waiting while motors and are running.
 For the hardware initializing methods(e.g. `initWheels()`),
-replace the abstract class return type with the the desired class(e.g. `MecanumWheels`).
+replace the abstract class return type with the desired class(e.g. `MecanumWheels`).
 
-## [`AutoConfig`](AutoConfig.java)
+## [`AutoConfigurator`](AutoConfigurator.java)
 
 A TeleOp that writes information such as the robot's [`AllianceColor`](#alliancecolor) and [
 `TeamSide`](#teamside)
@@ -39,6 +38,14 @@ blue near, red far, blue far, and red near, respectively.
 Pressing D-pad up sets the robot to use its arm during autonomous.
 Pressing D-pad left sets the robot to only push the piece.
 Does **NOT** extend [`CustomLinearOp`](#customlinearop).
+
+### `AllianceColor`
+
+An enum that states whether the robot is on the red or blue side.
+
+### `TeamSide`
+
+An enum that states whether the robot is on the far or near side.
 
 ## [`Auto`](Auto.java)
 
@@ -62,15 +69,7 @@ The first line of `runOpMode()` should be `super.runOpMode()`
 to run the parent class's hardware initialization.
 The `runOpMode()` runs the code in a try-catch to detect errors.
 
-## [`AllianceColor`](AllianceColor.java)
-
-An enum that states whether the robot is on the red or blue side.
-
-## [`TeamSide`](TeamSide.java)
-
-An enum that states whether the robot is on the far or near side.
-
-## [`hardwareSystems/`](hardwareSystems/)
+## [`hardwaresystems/`](hardwaresystems/)
 
 This subdirectory contains helper classes.
 The classes are meant to separate and organize the various systems of the robot,
@@ -80,26 +79,21 @@ Some of the classes, e.g., [`Arm`](#arm) and [`Wheels`](#wheels),
 are abstract and meant to be used as superclasses.
 Being abstract classes rather than interfaces prevents multiple implementing.
 
-### [`MotorType`](hardwareSystems/MotorType.java)
+### [`Wheels`](hardwaresystems/Wheels.java)
 
-An enum that stores the type of motor(e.g. Tetrix Torquenado)
-and its number of ticks per revolution.
-
-### [`Wheels`](hardwareSystems/Wheels.java)
-
-A abstract class for the robot's wheels.
+An abstract class for the robot's wheels.
 Contains a `HashSet` of all motors.
 Sets each motor to float when zero power is applied.
-Contains a inner class called `WheelDistances` to store the distances between the wheels,
+Contains an inner class called `WheelDistances` to store the distances between the wheels,
 which is needed for turning.
 
-### [`MecanumWheels`](hardwareSystems/MecanumWheels.java)
+### [`MecanumWheels`](hardwaresystems/MecanumWheels.java)
 
 A subclass of the [`Wheels`](#wheels) class
 for controlling the driving of a four-mecanum wheel system.
 Contains the inner class `MotorSet` to pass in the motors to the `MecanumWheels` constructor.
 
-### [`Arm`](hardwareSystems/Arm.java)
+### [`Arm`](hardwaresystems/Arm.java)
 
 An abstract class to control the robot's arm system.
 Contains a `HashSet` of all motors.
@@ -109,7 +103,7 @@ Sets each motor to brake when zero power is applied.
 > `Arm` does not contain the servos for controlling the claw.
 > For that, look at [`Claw`](#claw)
 
-### [`FoldingArm`](hardwareSystems/FoldingArm.java)
+### [`FoldingArm`](hardwaresystems/FoldingArm.java)
 
 A subclass of [`Arm`](#arm) that controls a rotating arm that can fold in two like an elbow.
 Contains four inner classes(i.e. `MotorSet`, `RotationRange`,
@@ -118,22 +112,22 @@ More specific details can be found in [`Arm`](#arm).
 The current of parameter classes is admittedly clunky.
 If it becomes cumbersome, please do change it.
 
-### [`Claw`](hardwareSystems/Claw.java)
+### [`Claw`](hardwaresystems/Claw.java)
 
 An abstract class to control the robot's claw.
 Has properties for servos to rotate in the x-, y-, and z-axes.
 If any of the servos are not needed, set them to null.
 The class methods check for null servo values.
 
-### [`SingleServoIntakeClaw`](hardwareSystems/SingleServoIntakeClaw.java)
+### [`SingleServoIntakeClaw`](hardwaresystems/SingleServoIntakeClaw.java)
 
 A subclass of [`Claw`](#claw) that controls a claw with one intake servo.
 
-### [`DoubleServoIntakeClaw`](hardwareSystems/DoubleServoIntakeClaw.java)
+### [`DoubleServoIntakeClaw`](hardwaresystems/DoubleServoIntakeClaw.java)
 
 A subclass of [`Claw`](#claw) that controls a claw with two intake servos.
 
-### [`Webcam`](hardwareSystems/Webcam.java)
+### [`Webcam`](hardwaresystems/Webcam.java)
 
 A class for vision and color detection.
 Still a work in progress.
