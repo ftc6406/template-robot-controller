@@ -27,9 +27,9 @@ public class CustomLinearOp extends LinearOpMode {
     /* Robot systems */
 
     /**
-     * Whether the robot will automatically sleep after each command.
+     * Whether the robot will automatically wait after each motor command.
      */
-    protected boolean autoSleepEnabled;
+    protected boolean autoWaitEnabled;
 
     /**
      * Use for our own system.
@@ -159,30 +159,30 @@ public class CustomLinearOp extends LinearOpMode {
     }
 
     /**
-     * Sleeps the robot while any motors are running.
+     * Wait while any motors are running.
      */
-    public void autoSleep() {
-        autoSleep(getAllDcMotors());
+    public void autoWait() {
+        autoWait(getAllDcMotors());
     }
 
     /**
-     * Sleeps the robot while the given motors are running.
+     * Wait while the given motors are running.
      *
      * @param motors The motors to wait for.
      */
-    public void autoSleep(DcMotor... motors) {
-        autoSleep(new HashSet<>(Arrays.asList(motors)));
+    public void autoWait(DcMotor... motors) {
+        autoWait(new HashSet<>(Arrays.asList(motors)));
     }
 
     /**
-     * Sleeps the robot while the given motors are running.
+     * Wait while the given motors are running.
      *
      * @param motors The motors that are running.
      */
-    public void autoSleep(Set<DcMotor> motors) {
-        // Sleep while any of the motors are still running.
+    public void autoWait(Set<DcMotor> motors) {
+        // Wait while any of the motors are still running.
         while (motors.stream().anyMatch(DcMotor::isBusy)) {
-            sleep(1);
+            idle();
         }
     }
 
@@ -232,18 +232,21 @@ public class CustomLinearOp extends LinearOpMode {
 
             // TODO: Replace with the necessary constructor.
             WHEELS = new MecanumWheels.Builder()
-                // TODO: Approximate distances between wheels. Adjust as
-                //  necessary if your robot's chassis dimensions differ.
-                .setLateralWheelDistance(8.5)
-                .setLongitudinalWheelDistance(14.5)
-                .setTicksPerInch(ticksPerInch)
-                // TODO: Change as necessary in accordance with your type of
-                //  wheel system.
-                .setFrontLeftMotor(frontLeftMotor)
-                .setFrontRightMotor(frontRightMotor)
-                .setBackLeftMotor(backLeftMotor)
-                .setBackRightMotor(backRightMotor)
-                .build();
+                         // TODO: Approximate distances between wheels.
+                         //  Adjust as
+                         //  necessary if your robot's chassis dimensions
+                         //  differ.
+                         .setLateralWheelDistance(8.5)
+                         .setLongitudinalWheelDistance(14.5)
+                         .setTicksPerInch(ticksPerInch)
+                         // TODO: Change as necessary in accordance with your
+                         //  type of
+                         //  wheel system.
+                         .setFrontLeftMotor(frontLeftMotor)
+                         .setFrontRightMotor(frontRightMotor)
+                         .setBackLeftMotor(backLeftMotor)
+                         .setBackRightMotor(backRightMotor)
+                         .build();
 
         } catch (Exception e) {
             /*
@@ -377,7 +380,7 @@ public class CustomLinearOp extends LinearOpMode {
      */
     @Override
     public void runOpMode() {
-        autoSleepEnabled = true;
+        autoWaitEnabled = true;
 
         AUTO_CONFIG = AutoConfigurator.readConfigFile();
         telemetry.addData(
